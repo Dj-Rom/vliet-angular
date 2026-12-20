@@ -85,7 +85,7 @@ export class ViewWaybillsPage implements OnInit, OnDestroy {
         const dateA = new Date(a.dataFinish || a.dataStart).getTime();
         const dateB = new Date(b.dataFinish || b.dataStart).getTime();
 
-        // защита от невалидных дат: элементы с некорректной датой уходят в конец списка
+        // Push items with invalid dates to the end of the sorted list.
         const validA = Number.isFinite(dateA);
         const validB = Number.isFinite(dateB);
 
@@ -93,7 +93,7 @@ export class ViewWaybillsPage implements OnInit, OnDestroy {
         if (!validA) return 1;
         if (!validB) return -1;
 
-        // более новые — сверху (убывающий порядок)
+        // Sort newest waybills first (descending order).
         return dateB - dateA;
       });
   });

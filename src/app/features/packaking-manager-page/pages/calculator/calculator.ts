@@ -20,7 +20,7 @@ export class Calculator {
   isEdit = false;
   editId: string | null = null;
 
-  // разрешаем только цифры, точку и операторы +-×÷ (защита от произвольного кода в Function())
+  // Allow only digits, decimal dots, and +-*/ operators to sanitize input before evaluation.
   private readonly EXPRESSION_REGEX = /^[0-9+\-×÷.]+$/;
 
   constructor(
@@ -116,16 +116,16 @@ export class Calculator {
       const last = current.slice(-1);
       const operators = '+-×÷';
 
-      // сброс состояния ошибки при новом вводе
+      // Reset error state on new input.
       if (current === 'Error') {
         this.currentInput.set(operators.includes(value) ? '0' + value : value);
         return;
       }
 
-      // не даём поставить два оператора подряд
+      // Prevent consecutive operators.
       if (operators.includes(value) && operators.includes(last)) return;
 
-      // не даём поставить точку, если она уже есть в текущем числе
+      // Prevent multiple decimal points inside the same number.
       if (value === '.' && this.hasDecimalInCurrentNumber(current)) return;
 
       if (current === '0' && value !== '.') {
@@ -167,9 +167,8 @@ export class Calculator {
   /* ================= EXPRESSION HELPERS ================= */
 
   /**
-   * Убирает "висящие" операторы/точку в конце (например "66+" -> "66"),
-   * а также невалидный оператор в начале ("+5" -> "5", "×5" -> "5", "÷5" -> "5").
-   * Ведущий "-" сохраняем, т.к. это унарный минус ("-5" остаётся "-5").
+   * Trims trailing operators/dots (e.g., "66+" -> "66") and invalid leading operators
+   * ("+5", "×5", "÷5" -> "5") while preserving a leading unary minus ("-5").
    */
   private sanitizeExpression(expr: string): string {
     let result = expr.replace(/[+\-×÷.]+$/, '');
@@ -178,8 +177,8 @@ export class Calculator {
   }
 
   /**
-   * Санитизирует и вычисляет выражение.
-   * Возвращает число при успехе или null при невалидном/несчитаемом выражении.
+   * Sanitizes and evaluates the arithmetic expression.
+   * @returns Numeric result when valid, or null when the expression cannot be evaluated.
    */
   private evaluateExpression(expr: string): number | null {
     if (!expr || expr === 'Error') return null;

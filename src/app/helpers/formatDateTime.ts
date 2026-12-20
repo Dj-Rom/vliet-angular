@@ -1,6 +1,6 @@
 export function formatDateTime(date: Date): string {
   const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, '0'); // месяцы 0-11
+  const mm = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed.
   const dd = String(date.getDate()).padStart(2, '0');
   const hh = String(date.getHours()).padStart(2, '0');
   const min = String(date.getMinutes()).padStart(2, '0');
@@ -36,10 +36,10 @@ export function formatToYYYYMMDD(dateStr: string): string {
 
 export function formatCalendar(dateStr: string): string {
   const date = new Date(dateStr);
-  if (isNaN(date.getTime())) return ''; // проверка на корректность
+  if (isNaN(date.getTime())) return ''; // Reject invalid dates.
 
   const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, '0'); // месяцы 0-11
+  const mm = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed.
   const dd = String(date.getDate()).padStart(2, '0');
 
   return `${yyyy}-${mm}-${dd}`;

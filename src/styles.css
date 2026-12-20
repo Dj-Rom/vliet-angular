@@ -105,7 +105,7 @@ body {
     background: rgba(76, 141, 255, 1);
     transition: opacity 0.1s ease, transform 0.1s ease;
     transform: translateZ(0);
-    /* GPU-слой, убирает мерцание */
+    /* Promote to GPU layer to prevent rendering flicker. */
     will-change: transform;
 
     img {

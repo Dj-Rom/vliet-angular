@@ -133,7 +133,7 @@ export class TimePickerComponent implements AfterViewInit, OnDestroy {
 
     const value = list[index + this.paddingItems];
 
-    // padding-элементы — пустые строки, их нельзя выбирать как реальное значение
+    // Ignore empty padding items so they cannot be selected as real values.
     if (value) {
       valueSignal.set(value);
     } else {
@@ -180,7 +180,7 @@ export class TimePickerComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    // indexOf вернёт -1, если значение не найдено в списке — тогда скроллим в начало (0)
+    // Scroll to index 0 when the value is not found (indexOf returns -1).
     const safeIndex = index >= 0 ? index : 0;
 
     el.scrollTop = (safeIndex + this.paddingItems) * this.itemHeight - this.centerOffset;

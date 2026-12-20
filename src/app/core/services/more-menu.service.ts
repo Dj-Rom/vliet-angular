@@ -35,8 +35,7 @@ export class MoreMenuService implements OnDestroy {
     private addLocationModalService: AddLocationModalService,
     private packakingModalService: PackakingModalService,
   ) {
-    // Закрываем все модалки/меню при любой смене маршрута,
-    // чтобы не оставалось открытых модалок при переходе на другую страницу
+    // Close all open modals and menus whenever navigation changes.
     this.routerSub = this.router.events
       .pipe(filter((event) => event instanceof NavigationStart))
       .subscribe(() => {

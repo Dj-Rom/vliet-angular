@@ -216,11 +216,11 @@ export class DateFilter implements AfterViewInit {
     const currentSelected = this.dateService.selectedDay();
 
     if (currentSelected === day) {
-      // Отмена выбора - показать весь месяц
+      // Clear selected day to display the full month.
       this.dateService.selectedDay.set(null);
       this.daySelected.emit(null);
     } else {
-      // Выбор нового дня
+      // Select the clicked day.
       this.dateService.selectedDay.set(day);
       this.daySelected.emit(day);
     }

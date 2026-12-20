@@ -37,7 +37,7 @@ export class AddNewWaybillsService {
   currentNotes = signal<string>('');
 
   /* ───────── DATE ───────── */
-  // защита от повторного/параллельного сохранения
+  // Guard against duplicate or concurrent save submissions.
   private isSaving = false;
 
   currentDate = signal<WaybillDate>(this.getCurrentWaybillDate());
@@ -59,8 +59,8 @@ export class AddNewWaybillsService {
   /* ──────────────────────────── */
 
   /**
-   * Возвращает свежую дату/время старта (локальное время пользователя),
-   * вычисленное на момент вызова, а не "запечённое" при старте сервиса.
+   * Returns the current local start date and time evaluated at call time
+   * instead of a stale timestamp captured when the service was initialized.
    */
   private getCurrentWaybillDate(): WaybillDate {
     try {
@@ -145,7 +145,7 @@ export class AddNewWaybillsService {
   /* SAVE WAYBILL                 */
   /* ──────────────────────────── */
   async saveInFB() {
-    // защита от двойного клика / параллельного вызова сохранения
+    // Guard against double-clicks and concurrent save calls.
     if (this.isSaving) {
       return;
     }

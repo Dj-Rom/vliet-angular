@@ -1,186 +1,85 @@
-# 🚚 Flowers Transport 
+# Flowers Transport PWA (`vliet-angular`)
 
-> **Profesjonalna aplikacja PWA dla kierowców i logistyki transportu kwiatów i roślin.**  
-> Zarządzanie trasami, listami przewozowymi, opakowaniami zwrotnymi (CC, TAG, palety), korkami na autostradach oraz bazą klientów w jednym miejscu.
+Progressive Web App built with **Angular 21**, **Firebase 12**, and **TypeScript 5.9** for floral transport drivers and logistics across Poland, Germany, and the Netherlands — combining returnable packaging calculation (**CC / KK / TAG / pallets**), waybill PDF generation, live highway traffic cameras, customer directories, and offline-resilient state caching.
 
-[![Angular](https://img.shields.io/badge/Angular-21.0-DD0031?style=flat&logo=angular&logoColor=white)](https://angular.dev/)
-[![Firebase](https://img.shields.io/badge/Firebase-12.6-FFCA28?style=flat&logo=firebase&logoColor=black)](https://firebase.google.com/)
-[![PWA](https://img.shields.io/badge/PWA-Ready-5A0FC8?style=flat&logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-
----
-
-## 📋 Spis treści / Table of Contents
-
-- [O projekcie / About The Project](#-o-projekcie--about-the-project)
-- [Główne moduły i funkcjonalności / Features](#-główne-moduły-i-funkcjonalności--features)
-- [Stos technologiczny / Tech Stack](#-stos-technologiczny--tech-stack)
-- [Struktura katalogów / Project Structure](#-struktura-katalogów--project-structure)
-- [Wymagania i instalacja / Installation](#-wymagania-i-instalacja--installation)
-- [Dostępne skrypty / Available Scripts](#-dostępne-skrypty--available-scripts)
-- [Konfiguracja Firebase & PWA / Configuration](#-konfiguracja-firebase--pwa)
-- [Architektura aplikacji / Architecture](#-architektura-aplikacji--architecture)
+[![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)](package.json)
+[![Firebase](https://img.shields.io/badge/Firebase-12-FFCA28?logo=firebase&logoColor=black)](package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](package.json)
+[![PWA](https://img.shields.io/badge/PWA-Ready-5A0FC8?logo=pwa&logoColor=white)](src/manifest.webmanifest)
 
 ---
 
-## 🌟 O projekcie / About The Project
+## Features
 
-Aplikacja **Flowers Transport** została zaprojektowana z myślą o kierowcach zawodowych i dyspozytorach realizujących transport międzynarodowy (przewóz kwiatów i roślin między Polską, Niemcami i Holandią).
+- **Packaging & Load Calculator** — tracks **CC, CC-SH, KK, KK-SH, TAG-5, TAG-6, NC, EXT, Euro-pallets**, and crates (`520`–`598`, `TRAAY`) with a built-in sanitized arithmetic calculator, unsaved-change protection (`PendingChangesGuard`), per-user scoped local cache, and **WhatsApp** sharing.
+- **Waybills & PDF Export** — creates, filters, and archives route waybills with automated PDF generation via **jsPDF** (`jspdf-autotable`) and **pdfmake**.
+- **Highway Traffic & Cameras** — live traffic monitoring and camera links along key floral corridors (**A2, A12, A30, A10**).
+- **Customer & Loading Directories** — searchable Polish client directory (`klienty-pl`) and European loading locations (e.g., Royal FloraHolland: Aalsmeer, Naaldwijk, Rijnsburg).
+- **Fleet & Driver Profiles** — vehicle/trailer directory and driver profiles protected by **Firebase Authentication**, `AuthGuard`, and `StatusGuard`.
+- **Offline-Resilient PWA** — installable on Android and iOS via `@angular/service-worker`, using Angular **Signals** and UID-scoped `localStorage` persistence so edits survive reloads and weak cellular coverage.
 
-Umożliwia szybkie wprowadzanie danych na urządzeniach mobilnych bez konieczności ciągłego połączenia z Internetem (PWA + Service Worker), z automatyczną synchronizacją do bazy danych Firestore oraz generowaniem raportów i dokumentów w formacie PDF.
+## Tech Stack
 
----
+| Layer | Technologies |
+| --- | --- |
+| **Framework & Language** | Angular 21 (Standalone Components, Signals, `@if`/`@for`), TypeScript 5.9, RxJS 7.8 |
+| **Backend & Auth** | Firebase 12 (Authentication, Cloud Firestore realtime sync) |
+| **Documents** | `jspdf`, `jspdf-autotable`, `pdfmake` |
+| **PWA & Tooling** | `@angular/service-worker`, Angular CLI 21, ESLint 9, Prettier, Vitest 4 |
 
-## 🚀 Główne moduły i funkcjonalności / Features
-
-### 1. 📦 Zarządzanie opakowaniami (Packaging & Load Calculator)
-- Śledzenie i kalkulacja wózków oraz opakowań transportowych:
-  - **CC**, **CC-SH**, **KK**, **KK-SH**, **TAG-5**, **TAG-6**, **NC**, **EXT**
-  - **EUROPALLETA**, **PALLETA**, skrzynki serii **520**, **533/544**, **560**, **566**, **577**, **588**, **595**, **596**, **597**, **598**, **555**, **TRAAY**, **OTHER**
-- Wbudowany podręczny **Kalkulator** do sumowania partii ładunków z historią obliczeń i bezpośrednim zapisem do aktywnej listy.
-- Bezpieczny mechanizm edycji z ostrzeganiem przed utratą niezapisanych zmian (`PendingChangesGuard`).
-- Eksport zestawień oraz szybkie wysyłanie podsumowań przez **WhatsApp**.
-- Zabezpieczenie danych per konto użytkownika (`scoped cache` i synchronizacja Firebase w czasie rzeczywistym).
-
-### 2. 📑 Listy przewozowe (Waybills / Trasy)
-- Tworzenie, przeglądanie i archiwizowanie dokumentów przewozowych dla poszczególnych tras.
-- Filtrowanie po datach, statusach i numerach tras.
-- Automatyczne generowanie plików **PDF** z pełnym zestawieniem ładunku przy użyciu `jsPDF` oraz `pdfmake`.
-
-### 3. 🚦 Ruch drogowy i korki (Traffic & Cameras)
-- Podgląd na żywo sytuacji drogowej, utrudnień i kamer na kluczowych trasach tranzytowych:
-  - **A2** (Niemcy / Polska)
-  - **A12** (Holandia / Niemcy)
-  - **A30** (Niemcy)
-  - **A10** (Obwodnica Amsterdamu / Ring)
-- Zintegrowane mapy i aktualne informacje o zatorach dla kierowców.
-
-### 4. 🏢 Baza klientów w Polsce (Klienci PL)
-- Baza kontrahentów, hurtowni i punktów rozładunku kwiatów w Polsce.
-- Wyszukiwanie, filtrowanie oraz szczegółowe informacje teleadresowe dla kierowców.
-
-### 5. 📍 Lokalizacje załadunku (Load Locations)
-- Baza giełd (np. Royal FloraHolland: Aalsmeer, Naaldwijk, Rijnsburg), ogrodników i magazynów załadunkowych.
-- Koordynaty i wskazówki dojazdu.
-
-### 6. 🚛 Flota pojazdów (Vehicle Fleet)
-- Informacje o pojazdach, naczepach chłodniczych i przypisaniach sprzętu.
-
-### 7. 🔒 Bezpieczeństwo i autoryzacja (Auth & Profiles)
-- Logowanie i rejestracja kierowców za pomocą **Firebase Authentication**.
-- Strażnicy routingu (`AuthGuard`, `StatusGuard`) chroniący wrażliwe funkcje przed nieuprawnionym dostępem.
-- Zarządzanie profilem kierowcy.
-
-### 8. 📱 PWA & Tryb Offline
-- W pełni funkcjonalna aplikacja progresywna (możliwość instalacji na smartfonach z systemem Android oraz iOS).
-- Obsługa pamięci podręcznej i pracy przy słabym lub zerowym zasięgu GSM.
-
----
-
-## 🛠 Stos technologiczny / Tech Stack
-
-- **Framework**: [Angular 21](https://angular.dev/) (Standalone Components, Signals, New Control Flow `@if` / `@for`)
-- **Język**: TypeScript 5.9
-- **Baza danych & Auth**: [Firebase 12](https://firebase.google.com/) (Authentication, Cloud Firestore, Realtime Sync)
-- **Generowanie dokumentów**: `jspdf`, `jspdf-autotable`, `pdfmake`
-- **PWA & Offline**: `@angular/service-worker`
-- **Narzędzia developerskie**: Angular CLI 21, ESLint 9, Prettier, Vitest
-
----
-
-## 📁 Struktura katalogów / Project Structure
+## Project Structure
 
 ```text
 vliet-angular/
-├── .github/                 # Konfiguracja CI/CD
-├── public/                  # Statyczne zasoby publiczne (ikony, manifest PWA)
-├── scripts/                 # Skrypty automatyzacji wersji i wdrożeń
-│   ├── bump-version.mjs     # Automatyczne podbijanie wersji aplikacji
-│   └── publish-version.mjs  # Skrypt publikacji wersji
-└── src/
-    ├── index.html           # Główny szablon HTML z meta tagami PWA
-    ├── manifest.webmanifest # Manifest Progressive Web App
-    └── app/
-        ├── app.config.ts    # Konfiguracja aplikacji (Routing, PWA, Providers)
-        ├── app.routes.ts    # Definicje tras aplikacji wraz z Guards
-        ├── auth/            # Moduł logowania i rejestracji (Sign-in, Sign-up)
-        ├── core/            # Serwisy singletonowe, guardy, modele bazowe
-        │   ├── guard/       # AuthGuard, StatusGuard, PendingChangesGuard
-        │   └── services/    # ListService, ModalService, AlertService, AuthService
-        ├── features/        # Moduły funkcjonalne
-        │   ├── packaking-manager-page/ # Kalkulator i zarządzanie opakowaniami
-        │   ├── waybiils/               # Listy przewozowe i trasy
-        │   ├── traffic-page/           # Ruch drogowy i kamery A2, A12, A30, A10
-        │   ├── klienty-pl/             # Baza klientów w Polsce
-        │   ├── load-location-page/     # Lokalizacje załadunków
-        │   ├── vehicle-fleet-page/     # Flota pojazdów
-        │   └── profile-page/           # Profil użytkownika
-        ├── firebase/        # Klient i integracja z Firebase SDK
-        └── shared/          # Współdzielone komponenty (modale, alerty, nagłówki)
+├── public/                        # Static PWA icons & assets
+├── scripts/                       # Version bump & release automation scripts
+├── src/
+│   ├── index.html
+│   ├── manifest.webmanifest
+│   └── app/
+│       ├── app.config.ts          # Routing, PWA & provider configuration
+│       ├── app.routes.ts          # Guarded application routes
+│       ├── auth/                  # Sign-in / Sign-up module
+│       ├── core/                  # Singleton services & route guards
+│       ├── features/
+│       │   ├── packaking-manager-page/  # Packaging lists & calculator
+│       │   ├── waybiils/                # Waybills, filters & PDF export
+│       │   ├── traffic-page/            # A2, A12, A30, A10 traffic & cameras
+│       │   ├── klienty-pl/              # Polish customer directory
+│       │   ├── load-location-page/      # Loading docks & auctions
+│       │   ├── vehicle-fleet-page/      # Fleet directory
+│       │   └── profile-page/            # Driver profile
+│       ├── firebase/              # Firebase SDK integration
+│       ├── helpers/               # Date/time formatting helpers
+│       └── shared/                # Navigation, modals & alerts
+└── package.json
 ```
 
----
+## Quick Start
 
-## 💻 Wymagania i instalacja / Installation
+Requires Node.js `v20+` (or `v22 LTS`).
 
-### Wymagania wstępne:
-- **Node.js**: `v20.x` lub `v22.x` (LTS zalecany)
-- **npm**: `v10.x` lub nowszy
-- **Angular CLI**: `npm install -g @angular/cli` (opcjonalnie)
+```bash
+git clone https://github.com/Dj-Rom/vliet-angular.git
+cd vliet-angular
+npm install
 
-### Krok po kroku:
+# Start development server (http://localhost:4200)
+npm start
 
-1. **Sklonuj repozytorium:**
-   ```bash
-   git clone https://github.com/Dj-Rom/vliet-angular.git
-   cd vliet-angular
-   ```
+# Run unit tests (Vitest)
+npm test
 
-2. **Zainstaluj zależności:**
-   ```bash
-   npm install
-   ```
+# Lint & build production bundle
+npm run lint
+npm run build
 
-3. **Uruchom serwer developerski:**
-   ```bash
-   npm start
-   ```
-   Aplikacja uruchomi się pod adresem: `http://localhost:4200/`
+# Build / deploy for GitHub Pages
+npm run build:gh
+npm run deploy
+```
 
----
+## Author
 
-## 📜 Dostępne skrypty / Available Scripts
-
-W pliku `package.json` skonfigurowano następujące polecenia:
-
-| Komenda | Opis |
-| :--- | :--- |
-| `npm start` | Uruchamia serwer developerski (`ng serve`) na porcie 4200 |
-| `npm run build` | Buduje zoptymalizowaną wersję produkcyjną w katalogu `dist/` |
-| `npm run watch` | Kompiluje aplikację w trybie śledzenia zmian |
-| `npm run test` | Uruchamia testy jednostkowe (`ng test` / Vitest) |
-| `npm run lint` | Analizuje jakość i styl kodu za pomocą ESLint |
-| `npm run build:gh` | Buduje aplikację ze ścieżką bazową dla GitHub Pages |
-| `npm run deploy` | Buduje i publikuje aplikację na GitHub Pages (`angular-cli-ghpages`) |
-
----
-
-## ⚙️ Konfiguracja Firebase & PWA
-
-- **Firebase**: Konfiguracja połączenia z Firebase Auth i Firestore znajduje się w `src/app/firebase/firebase.service.ts`.
-- **PWA Service Worker**: Strategia cachowania zasobów i aktualizacji jest zdefiniowana w `ngsw-config.json`.
-- **Manifest PWA**: Konfiguracja kolorów motywu, ikon oraz trybu pełnoekranowego znajduje się w `src/manifest.webmanifest`.
-
----
-
-## 🏛 Architektura aplikacji / Architecture
-
-- **Stan oparty o Angular Signals**: Reaktywne zarządzanie stanem komponentów i serwisów przy użyciu sygnałów (`signal()`, `computed()`, `effect()`), co zapewnia znakomitą wydajność renderowania.
-- **Ochrona przed utratą danych (`PendingChangesGuard`)**: Użytkownik jest automatycznie ostrzegany, gdy próbuje opuścić edycję lub tworzenie formularza z niezapisanymi danymi.
-- **Odporność na błędy sieci**: Kluczowe dane kalkulatora są zapisywane w `localStorage` z unikalnym prefiksem dla każdego zalogowanego użytkownika (`UID`), dzięki czemu nawet po utracie połączenia lub odświeżeniu strony dane nie giną.
-
----
-
-## 👨‍💻 Autor / Author
-
-- **Vliet Transport** / [Dj-Rom](https://github.com/Dj-Rom)
+**Aleh Kapusta** — Full-Stack Developer (.NET / TypeScript / React / Angular)  
+[GitHub](https://github.com/Dj-Rom) · [LinkedIn](https://pl.linkedin.com/in/aleh-kapusta) · [Telegram](https://t.me/DjRomPoland)
